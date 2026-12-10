@@ -3,37 +3,170 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #fafafa;
+  --surface: #ffffff;
+  --surface-subtle: #f4f4f5;
+  --foreground: #18181b;
+  --muted: #52525b;
+  --border-subtle: rgba(24, 24, 27, 0.09);
+  --accent: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+
+  @media (prefers-color-scheme: dark) {
+    --background: #09090b;
+    --surface: #111114;
+    --surface-subtle: #18181b;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.12);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+    --background: #fafafa;
+    --surface: #ffffff;
+    --surface-subtle: #f4f4f5;
+    --foreground: #18181b;
+    --muted: #52525b;
+    --border-subtle: rgba(24, 24, 27, 0.09);
+    --accent: #059669;
+    --accent-soft: rgba(5, 150, 105, 0.1);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]),
+  &.dark {
+    color-scheme: dark;
+    --background: #09090b;
+    --surface: #111114;
+    --surface-subtle: #18181b;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.12);
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans), var(--font-khmer);
   --font-mono: var(--font-geist-mono), var(--font-khmer);
   --font-pixel: var(--font-pixel-sans), var(--font-khmer);
 }
 
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-@keyframes fade-in-up {
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--foreground);
+}
+
+:where(a:any-link, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Accessible skip link: hidden until keyboard focus */
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background-color: var(--foreground);
+  color: var(--background);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Subtle architectural grid backdrop for the hero */
+.hero-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 25%, transparent 100%);
+}
+
+@keyframes hero-enter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    translate: 0 12px;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
+  }
+}
+
+.hero-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scroll-reveal-in {
+      from {
+        opacity: 0.2;
+        translate: 0 18px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .scroll-reveal {
+      animation: scroll-reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-grid-bg {
+    display: none;
   }
 }

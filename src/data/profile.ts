@@ -24,8 +24,8 @@ const localizedPersonalInfo: Record<
   { role: string; tagline: string; location: string; bio: string }
 > = {
   en: {
-    role: "Fullstack Developer",
-    tagline: "Building clean, reliable web experiences.",
+    role: "Software Developer",
+    tagline: "Building clean, reliable software experiences.",
     location: "Phnom Penh, Cambodia",
     bio: "I'm a full stack developer who enjoys turning ideas into fast, accessible, and maintainable products. I care about clean architecture, thoughtful UI, and shipping things that actually help people.",
   },
@@ -88,11 +88,16 @@ export const skills = {
     { name: "HTML/CSS", level: 95 },
     { name: "JavaScript/TypeScript", level: 90 },
     { name: "React/Next Js", level: 88 },
+    { name: "Vue/Nuxt Js", level: 90},
     { name: "Tailwind CSS/Bootstrap", level: 85 },
   ],
   backend: [
     { name: "Java/Spring Boot", level: 85 },
     { name: "Rest API/JPA", level: 80 },
+  ],
+  architecture: [
+    { name: "Monolithic", level: 98 },
+    { name: "Microservice", level: 90 },
   ],
   databases: [
     { name: "MySQL", level: 80 },
@@ -105,6 +110,8 @@ export const skills = {
     { name: "Docker", level: 70 },
     { name: "Linux", level: 95 },
     { name: "Postman", level: 80 },
+    { name: "VPS Deployment", level: 90},
+    { name: "CI/CD", level: 80}
   ],
 };
 

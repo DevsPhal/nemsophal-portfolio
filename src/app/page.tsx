@@ -6,9 +6,9 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col bg-white dark:bg-black">
+    <div className="flex flex-1 flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex flex-1 flex-col">
+      <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <HomeSection />
         <AboutSection />
         <ExploreSection />

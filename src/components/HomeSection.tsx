@@ -1,94 +1,101 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Download, MapPin } from "lucide-react";
 import { getPersonalInfo } from "@/data/profile";
 import { useLanguage } from "@/context/LanguageContext";
-
-const TYPE_SPEED_MS = 90;
 
 export default function HomeSection() {
   const { locale, t } = useLanguage();
   const personalInfo = getPersonalInfo(locale);
-  const [typed, setTyped] = useState("");
-  const fullName = personalInfo.name;
-  const isTyping = typed.length < fullName.length;
-
-  useEffect(() => {
-    if (typed.length >= fullName.length) return;
-    const timeout = setTimeout(() => {
-      setTyped(fullName.slice(0, typed.length + 1));
-    }, TYPE_SPEED_MS);
-    return () => clearTimeout(timeout);
-  }, [typed, fullName]);
-
-  const revealDelay = fullName.length * TYPE_SPEED_MS + 250;
 
   return (
     <section
       id="home"
-      className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-10 px-6 text-center sm:flex-row sm:gap-16 sm:text-left"
+      className="relative overflow-hidden border-b border-black/[0.06] dark:border-white/[0.06]"
     >
-      <Image
-        src={personalInfo.avatar}
-        alt={personalInfo.name}
-        width={200}
-        height={200}
-        priority
-        className="animate-[fade-in-up_0.6s_ease-out_both] h-40 w-40 shrink-0 rounded-full object-cover object-[center_12%] ring-4 ring-black/[.08] sm:h-48 sm:w-48 dark:ring-white/[.145]"
+      <div
+        className="hero-grid-bg pointer-events-none absolute inset-0"
+        aria-hidden="true"
       />
 
-      <div className="flex flex-col items-center gap-6 sm:items-start">
-        <p className="animate-[fade-in-up_0.6s_ease-out_both] font-mono text-sm text-zinc-500 dark:text-zinc-400 [animation-delay:100ms]">
-          {t.home.greeting}
-        </p>
-        <h1 className="font-pixel text-4xl leading-tight text-black sm:text-6xl dark:text-zinc-50">
-          {typed}
-          <span
-            className={
-              isTyping
-                ? "animate-pulse"
-                : "opacity-0 transition-opacity duration-700"
-            }
-          >
-            _
-          </span>
-        </h1>
-        <h2
-          className="text-xl font-semibold text-zinc-700 opacity-0 [animation-fill-mode:both] sm:text-2xl dark:text-zinc-300"
-          style={{
-            animation: `fade-in-up 0.6s ease-out ${revealDelay}ms both`,
-          }}
-        >
-          {personalInfo.role}
-        </h2>
-        <p
-          className="max-w-md text-base text-zinc-600 opacity-0 dark:text-zinc-400"
-          style={{
-            animation: `fade-in-up 0.6s ease-out ${revealDelay + 150}ms both`,
-          }}
-        >
-          {personalInfo.tagline}
-        </p>
-        <div
-          className="mt-4 flex flex-col gap-4 opacity-0 sm:flex-row"
-          style={{
-            animation: `fade-in-up 0.6s ease-out ${revealDelay + 300}ms both`,
-          }}
-        >
-          <a
-            href="#explore"
-            className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
-          >
-            {t.home.exploreCta}
-          </a>
-          <a
-            href="/cv.pdf"
-            download="Nem Sophal CV Resume.pdf"
-            className="rounded-full border border-black/[.08] px-6 py-3 text-sm font-medium transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
-          >
-            {t.home.downloadCv}
-          </a>
+      <div className="relative mx-auto grid min-h-[calc(100dvh-4rem)] max-w-5xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-24">
+        <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:items-start lg:text-left">
+          <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-surface px-3.5 py-1.5 text-xs font-medium text-muted shadow-xs dark:border-white/[0.08]">
+            <span
+              className="h-2 w-2 rounded-full bg-accent"
+              aria-hidden="true"
+            />
+            <span>{t.home.status}</span>
+          </div>
+
+          <p className="hero-enter mt-6 font-mono text-sm text-muted [animation-delay:60ms]">
+            {t.home.greeting}
+          </p>
+
+          <h1 className="hero-enter mt-2 text-balance font-sans text-[clamp(2.35rem,1.4rem+3.2vw,3.85rem)] font-bold leading-[1.08] tracking-tight text-foreground [animation-delay:110ms]">
+            {personalInfo.name}
+          </h1>
+
+          <p className="hero-enter mt-3 text-lg font-medium text-zinc-700 sm:text-xl dark:text-zinc-200 [animation-delay:160ms]">
+            {personalInfo.role}
+          </p>
+
+          <p className="hero-enter mt-4 max-w-lg text-pretty text-base leading-7 text-muted [animation-delay:210ms]">
+            {personalInfo.tagline}
+          </p>
+
+          <div className="hero-enter mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start [animation-delay:260ms]">
+            <a
+              href="#explore"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            >
+              <span>{t.home.exploreCta}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="/cv.pdf"
+              download="Nem Sophal CV Resume.pdf"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-surface px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle dark:border-white/10"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{t.home.downloadCv}</span>
+            </a>
+          </div>
+
+          <div className="hero-enter mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start [animation-delay:310ms]">
+            {personalInfo.socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-surface/70 px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-black/20 hover:text-foreground dark:border-white/[0.08] dark:hover:border-white/20"
+              >
+                <span>{social.label}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="hero-enter order-1 flex flex-col items-center lg:order-2 [animation-delay:120ms]">
+          <div className="relative rounded-3xl border border-black/[0.08] bg-surface p-2.5 shadow-sm dark:border-white/[0.08]">
+            <div className="aspect-square w-52 overflow-hidden rounded-2xl bg-surface-subtle sm:w-64 lg:w-72">
+              <Image
+                src={personalInfo.avatar}
+                alt={personalInfo.name}
+                width={288}
+                height={288}
+                priority
+                className="h-full w-full object-cover object-[center_12%]"
+              />
+            </div>
+            <div className="mt-2.5 flex items-center justify-center gap-1.5 px-2 pb-1 text-xs font-medium text-muted">
+              <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span>{personalInfo.location}</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

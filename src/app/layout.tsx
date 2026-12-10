@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Geist,
   Geist_Mono,
@@ -31,7 +31,12 @@ const notoSansKhmer = Noto_Sans_Khmer({
 
 export const metadata: Metadata = {
   title: "Nem Sophal — Full-Stack Developer",
-  description: "Portfolio of Nem Sophal, a full stack developer.",
+  description:
+    "Portfolio of Nem Sophal, a full-stack developer based in Phnom Penh, Cambodia, building clean, fast, and reliable web applications.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -43,7 +48,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${pixelifySans.variable} ${notoSansKhmer.variable} h-full antialiased scroll-smooth`}
+      className={`${geistSans.variable} ${geistMono.variable} ${pixelifySans.variable} ${notoSansKhmer.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Script
@@ -52,9 +57,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                var theme = localStorage.getItem('theme');
-                var isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                if (isDark) document.documentElement.classList.add('dark');
+                var stored = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = stored === 'dark' || (!stored && prefersDark);
+                document.documentElement.classList.toggle('dark', isDark);
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) {
+                  meta.content = stored === 'dark' || stored === 'light' ? stored : 'light dark';
+                }
               } catch (e) {}
             `,
           }}
