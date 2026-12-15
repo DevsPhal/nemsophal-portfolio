@@ -104,7 +104,7 @@ export default function Navbar() {
           <div className="mx-1.5 h-5 w-px bg-black/10 dark:bg-white/10" aria-hidden="true" />
 
           <a
-            href="/cv.pdf"
+            href="/nemsophal_fullstack_developer.pdf"
             download="Nem Sophal CV Resume.pdf"
             className="inline-flex h-9 items-center gap-2 rounded-full border border-black/10 bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
           >

@@ -54,7 +54,7 @@ export default function HomeSection() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
-              href="/cv.pdf"
+              href="/nemsophal_fullstack_developer.pdf"
               download="Nem Sophal CV Resume.pdf"
               className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-surface px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle dark:border-white/10"
             >
