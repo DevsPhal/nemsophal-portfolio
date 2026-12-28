@@ -10,7 +10,7 @@ export const translations = {
       home: "Home",
       about: "About",
       explore: "Explore",
-      downloadCv: "Download CV",
+      contactCta: "Get in touch",
       toggleMenu: "Toggle menu",
     },
     theme: {
@@ -25,7 +25,21 @@ export const translations = {
       status: "Open to opportunities",
       greeting: "Hi, I'm",
       exploreCta: "Explore my work",
-      downloadCv: "Download CV",
+      contactCta: "Get in touch",
+      focusItems: [
+        {
+          label: "Frontend & UI",
+          detail: "React, Next.js, Vue & Nuxt",
+        },
+        {
+          label: "Backend & Architecture",
+          detail: "Spring Boot, REST APIs & Microservices",
+        },
+        {
+          label: "DevOps & Deployment",
+          detail: "Docker, Linux, VPS & CI/CD",
+        },
+      ],
     },
     about: {
       eyebrow: "01 / Profile",
@@ -66,7 +80,7 @@ export const translations = {
       home: "ទំព័រដើម",
       about: "អំពីខ្ញុំ",
       explore: "ស្វែងយល់",
-      downloadCv: "ទាញយក CV",
+      contactCta: "ទំនាក់ទំនងមកខ្ញុំ",
       toggleMenu: "ប្តូរម៉ឺនុយ",
     },
     theme: {
@@ -81,7 +95,21 @@ export const translations = {
       status: "បើកទទួលឱកាសការងារ",
       greeting: "សួស្តី ខ្ញុំឈ្មោះ",
       exploreCta: "មើលការងាររបស់ខ្ញុំ",
-      downloadCv: "ទាញយក CV",
+      contactCta: "ទំនាក់ទំនងមកខ្ញុំ",
+      focusItems: [
+        {
+          label: "ផ្នែកខាងមុខ និង UI",
+          detail: "React, Next.js, Vue និង Nuxt",
+        },
+        {
+          label: "ផ្នែកខាងក្រោយ និងស្ថាបត្យកម្ម",
+          detail: "Spring Boot, REST APIs និង Microservices",
+        },
+        {
+          label: "DevOps និងការដាក់ឱ្យដំណើរការ",
+          detail: "Docker, Linux, VPS និង CI/CD",
+        },
+      ],
     },
     about: {
       eyebrow: "០១ / ប្រវត្តិរូប",

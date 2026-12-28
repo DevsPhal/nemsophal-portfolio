@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { decodeContact, getEducation, getPersonalInfo } from "@/data/profile";
 import { useLanguage } from "@/context/LanguageContext";
+import { useInView } from "@/hooks/useInView";
 
 export default function AboutSection() {
   const { locale, t } = useLanguage();
@@ -21,6 +22,8 @@ export default function AboutSection() {
   const [emailRevealed, setEmailRevealed] = useState(false);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
   const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(null);
+  const { ref: educationRef, inView: educationInView } =
+    useInView<HTMLDivElement>(0.2);
 
   async function handleCopy(field: "email" | "phone", value: string) {
     try {
@@ -98,7 +101,7 @@ export default function AboutSection() {
                               )
                             }
                             aria-label={`${t.about.copy} ${t.about.email}`}
-                            className="inline-flex h-7 items-center gap-1 rounded-md border border-black/10 bg-surface px-2 text-xs font-medium text-muted transition-colors hover:text-foreground dark:border-white/10"
+                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-black/10 bg-surface px-2 text-xs font-medium text-muted transition-colors hover:text-foreground dark:border-white/10"
                           >
                             {copiedField === "email" ? (
                               <>
@@ -117,7 +120,7 @@ export default function AboutSection() {
                         <button
                           type="button"
                           onClick={() => setEmailRevealed(true)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-black/10 bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
                         >
                           <Eye className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                           <span>{t.about.reveal}</span>
@@ -149,7 +152,7 @@ export default function AboutSection() {
                               )
                             }
                             aria-label={`${t.about.copy} ${t.about.phone}`}
-                            className="inline-flex h-7 items-center gap-1 rounded-md border border-black/10 bg-surface px-2 text-xs font-medium text-muted transition-colors hover:text-foreground dark:border-white/10"
+                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-black/10 bg-surface px-2 text-xs font-medium text-muted transition-colors hover:text-foreground dark:border-white/10"
                           >
                             {copiedField === "phone" ? (
                               <>
@@ -168,7 +171,7 @@ export default function AboutSection() {
                         <button
                           type="button"
                           onClick={() => setPhoneRevealed(true)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-black/10 bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
                         >
                           <Eye className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                           <span>{t.about.reveal}</span>
@@ -200,7 +203,10 @@ export default function AboutSection() {
             </div>
           </div>
 
-          <div className="scroll-reveal rounded-2xl border border-black/[0.08] bg-surface p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.08]">
+          <div
+            ref={educationRef}
+            className="scroll-reveal rounded-2xl border border-black/[0.08] bg-surface p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.08]"
+          >
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-subtle text-accent">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -212,13 +218,22 @@ export default function AboutSection() {
 
             <ol className="mt-8 space-y-7 border-l border-black/10 pl-6 dark:border-white/10">
               {education.map((item, index) => (
-                <li key={item.school} className="relative">
+                <li
+                  key={item.school}
+                  data-visible={educationInView}
+                  style={{ animationDelay: `${index * 110}ms` }}
+                  className="focus-reveal relative"
+                >
                   <span
-                    className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-surface ${
+                    className={`absolute -left-[29px] top-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full ring-4 ring-surface ${
                       index === 0 ? "bg-accent" : "bg-zinc-400 dark:bg-zinc-600"
                     }`}
                     aria-hidden="true"
-                  />
+                  >
+                    {index === 0 && (
+                      <span className="status-ping absolute inline-flex h-full w-full rounded-full bg-accent" />
+                    )}
+                  </span>
                   <span className="inline-block rounded-full border border-black/[0.08] bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted dark:border-white/[0.08]">
                     {item.period}
                   </span>

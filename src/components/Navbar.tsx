@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Download, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mail, Menu, X } from "lucide-react";
 import { personalInfo } from "@/data/profile";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -12,6 +12,7 @@ const SECTION_IDS = ["home", "about", "explore"] as const;
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
+  const progressRef = useRef<HTMLDivElement | null>(null);
   const { t } = useLanguage();
 
   const links = [
@@ -54,6 +55,28 @@ export default function Navbar() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
+
+  useEffect(() => {
+    const progressEl = progressRef.current;
+    if (!progressEl) return;
+    if (
+      CSS.supports("animation-timeline", "scroll()") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const updateProgress = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progressEl.style.transform = `scaleX(${ratio})`;
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => window.removeEventListener("scroll", updateProgress);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-black/[0.08] bg-background/80 backdrop-blur-md dark:border-white/[0.08]">
@@ -102,15 +125,6 @@ export default function Navbar() {
           </ul>
 
           <div className="mx-1.5 h-5 w-px bg-black/10 dark:bg-white/10" aria-hidden="true" />
-
-          <a
-            href="/nemsophal_fullstack_developer.pdf"
-            download="Nem Sophal CV Resume.pdf"
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-black/10 bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.nav.downloadCv}</span>
-          </a>
           <LanguageToggle />
           <ThemeToggle />
         </div>
@@ -162,16 +176,21 @@ export default function Navbar() {
             })}
           </ul>
           <a
-            href="/cv.pdf"
-            download="Nem Sophal CV Resume.pdf"
+            href="#about"
             onClick={() => setOpen(false)}
             className="mt-3 flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{t.nav.downloadCv}</span>
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            <span>{t.nav.contactCta}</span>
           </a>
         </div>
       )}
+
+      <div
+        ref={progressRef}
+        className="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+        aria-hidden="true"
+      />
     </header>
   );
 }

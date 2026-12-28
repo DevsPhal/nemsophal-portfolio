@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Award, Code2, Database, Layers, Server, Trophy, Wrench } from "lucide-react";
 import { getAchievements, getCertificates, skills } from "@/data/profile";
 import { useLanguage } from "@/context/LanguageContext";
+import { useInView } from "@/hooks/useInView";
 
 type SkillCategoryKey = keyof typeof skills;
 type FilterKey = "all" | SkillCategoryKey;
@@ -13,6 +14,12 @@ export default function ExploreSection() {
   const achievements = getAchievements(locale);
   const certificates = getCertificates(locale);
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
+
+  const { ref: skillsRef, inView: skillsInView } = useInView<HTMLDivElement>(0.1);
+  const { ref: achievementsRef, inView: achievementsInView } =
+    useInView<HTMLDivElement>(0.15);
+  const { ref: certificatesRef, inView: certificatesInView } =
+    useInView<HTMLDivElement>(0.15);
 
   const skillCategories: {
     key: SkillCategoryKey;
@@ -72,7 +79,7 @@ export default function ExploreSection() {
           </p>
         </div>
 
-        <div className="mt-12">
+        <div ref={skillsRef} className="mt-12">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-xl font-semibold tracking-tight text-foreground">
               {t.explore.skills}
@@ -128,8 +135,10 @@ export default function ExploreSection() {
                       : "lg:col-span-3";
               return (
                 <div
-                  key={category.key}
-                  className={`scroll-reveal rounded-2xl border border-black/[0.08] bg-surface p-6 transition-colors hover:border-black/20 dark:border-white/[0.08] dark:hover:border-white/20 ${bentoSpan}`}
+                  key={`${activeFilter}-${category.key}`}
+                  data-visible={skillsInView}
+                  style={{ animationDelay: `${index * 60}ms` }}
+                  className={`focus-reveal rounded-2xl border border-black/[0.08] bg-surface p-6 transition-colors hover:border-accent/35 dark:border-white/[0.08] ${bentoSpan}`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
@@ -146,7 +155,7 @@ export default function ExploreSection() {
                   </div>
 
                   <ul className="mt-6 space-y-4">
-                    {category.items.map((skill) => (
+                    {category.items.map((skill, skillIndex) => (
                       <li key={skill.name}>
                         <div className="flex items-center justify-between text-sm">
                           <span className="font-medium text-foreground">
@@ -160,10 +169,15 @@ export default function ExploreSection() {
                           className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle"
                           aria-hidden="true"
                         >
-                          <div
-                            className="h-full rounded-full bg-foreground transition-[width] duration-500"
-                            style={{ width: `${skill.level}%` }}
-                          />
+                          <div className="h-full" style={{ width: `${skill.level}%` }}>
+                            <div
+                              data-visible={skillsInView}
+                              style={{
+                                transitionDelay: `${index * 50 + skillIndex * 45}ms`,
+                              }}
+                              className="skill-meter-fill h-full w-full rounded-full bg-foreground"
+                            />
+                          </div>
                         </div>
                       </li>
                     ))}
@@ -174,7 +188,7 @@ export default function ExploreSection() {
           </div>
         </div>
 
-        <div className="mt-16">
+        <div ref={achievementsRef} className="mt-16">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-subtle text-accent">
               <Trophy className="h-4 w-4" aria-hidden="true" />
@@ -185,15 +199,25 @@ export default function ExploreSection() {
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {achievements.map((item) => (
+            {achievements.map((item, index) => (
               <article
                 key={item.title}
-                className="scroll-reveal flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-surface p-6 transition-colors hover:border-black/20 dark:border-white/[0.08] dark:hover:border-white/20"
+                data-visible={achievementsInView}
+                style={{ animationDelay: `${index * 95}ms` }}
+                className="focus-reveal flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-surface p-6 transition-[border-color,transform] duration-200 hover:border-accent/40 motion-safe:hover:-translate-y-0.5 dark:border-white/[0.08]"
               >
                 <div>
-                  <span className="inline-block rounded-full border border-black/[0.08] bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted dark:border-white/[0.08]">
-                    {item.year}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-block rounded-full border border-black/[0.08] bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted dark:border-white/[0.08]">
+                      {item.year}
+                    </span>
+                    <span
+                      className="font-mono text-xs font-medium text-accent/80 tabular-nums"
+                      aria-hidden="true"
+                    >
+                      0{index + 1}
+                    </span>
+                  </div>
                   <h4 className="mt-3 text-base font-semibold leading-snug text-foreground">
                     {item.title}
                   </h4>
@@ -206,7 +230,7 @@ export default function ExploreSection() {
           </div>
         </div>
 
-        <div className="mt-16">
+        <div ref={certificatesRef} className="mt-16">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-subtle text-accent">
               <Award className="h-4 w-4" aria-hidden="true" />
@@ -217,10 +241,12 @@ export default function ExploreSection() {
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {certificates.map((cert) => (
+            {certificates.map((cert, index) => (
               <article
                 key={cert.title}
-                className="scroll-reveal flex items-start justify-between gap-4 rounded-2xl border border-black/[0.08] bg-surface p-6 transition-colors hover:border-black/20 dark:border-white/[0.08] dark:hover:border-white/20"
+                data-visible={certificatesInView}
+                style={{ animationDelay: `${index * 95}ms` }}
+                className="focus-reveal flex items-start justify-between gap-4 rounded-2xl border border-black/[0.08] bg-surface p-6 transition-[border-color,transform] duration-200 hover:border-accent/40 motion-safe:hover:-translate-y-0.5 dark:border-white/[0.08]"
               >
                 <div>
                   <h4 className="text-base font-semibold leading-snug text-foreground">
